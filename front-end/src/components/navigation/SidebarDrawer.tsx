@@ -3,6 +3,8 @@ import UserDropdown from "../inputs/UserDrodown"
 import Scrollbar from "../display/ScrollBar"
 import ChatDropdown from "../inputs/ChatDropdown"
 import type { Conversa, } from '../../types/chat'
+import ButtonConversas  from "../Buttons/ButtonConversas"
+
 
 
 
@@ -12,7 +14,7 @@ import type { Conversa, } from '../../types/chat'
 interface SidebarDrawerProps {
   conversasList: Conversa[]
   onNovoChat: () => void
-  onSelecionarConversas?: (index: number) => void
+  onSelecionarConversas?: (id: number) => void
   conversaAtual?: number
   onExcluir: (id: number) => void
   onRenomear: (id: number, novoNome: string) => void
@@ -93,72 +95,18 @@ export default function SidebarDrawer({
 
             {conversasList.map((conversas, index) => (
 
-
-
-              <button
-                key={index}
-                onClick={() => onSelecionarConversas?.(index)}
-                className={`h-15 flex items-center gap-3 w-full p-4 rounded-xl text-left transition-all duration-200 group relative
-                     ${conversaAtual === index
-                    ? "h-14 bg-blue-500/20 border border-blue-500/30 text-white shadow-lg shadow-black-500/10"
-                    : "h-14 text-gray-300 hover:bg-gray-800/80 hover:text-white border border-transparent hover:border-gray-600/50"
-                  }`}
-              >
-                {/* Indicador de conversa ativa */}
-                {conversaAtual === index && (
-                  <div className="absolute left-0 top-1/2 transform -translate-y-1/2 w-1 h-6 bg-blue-500 rounded-r-full" />
-                )}
-
-                <div
-                  className={`p-2 rounded-xl transition-all duration-200 ${conversaAtual === index
-                    ? "bg-blue-500 text-white shadow-md"
-                    : "bg-gray-700 group-hover:bg-gray-600 text-gray-400 group-hover:text-white"
-                    }`}
-                >
-                  <Icon icon="lucide:message-circle" className="w-4 h-4" />
-                </div>
-
-                <div className="flex-1 min-w-0">
-
-                  {conversas.fixado && (
-                    <span className="text-[10px] text-green-400 font-bold block leading-none mb-1">
-                      📌 Fixado
-                    </span>
-                  )}
-
-                  <span className="text-sm font-medium truncate block text-white">{
-
-                    conversas.titulo
-                  }
-                  </span>
-                  {/* <span className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
-                    <Icon icon="lucide:clock" className="w-3 h-3" />
-                   Criado agora
-                   </span> */}
-
-
-
-                </div>
-
-                {/* Menu de opções */}
-                <div
-                  className="opacity-0 group-hover:opacity-100 transition-all duration-200 flex items-center gap-1"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <ChatDropdown
-                    conversaId={conversasList[index].id}
-                    onExcluir={onExcluir}
-                    onRenomear={onRenomear}
-                    fixado={conversas.fixado}
-                    onFixar={onFixar}
-                    onLimpar={onLimpar}
-                  >
-                    <div className="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-700/50 transition-colors">
-                      <Icon icon="lucide:more-horizontal" className="w-4 h-4 text-gray-400" />
-                    </div>
-                  </ChatDropdown>
-                </div>
-              </button>
+              <ButtonConversas 
+              
+              key={conversas.id}
+              conversas={conversas}
+              index={index}
+              conversaAtual={conversaAtual}
+              onSelecionarConversas={onSelecionarConversas}
+              onExcluir={onExcluir}
+              onRenomear={onRenomear}
+              onFixar={onFixar}
+              onLimpar={onLimpar}
+              />
             ))}
 
 

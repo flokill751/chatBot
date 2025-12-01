@@ -1,4 +1,4 @@
-"use client"
+
 
 import type React from "react"
 
@@ -15,7 +15,7 @@ interface ChatDropdownProps {
   onFixar?: (index: number) => void
   fixado:boolean
   onLimpar?: (index: number) => void
-  onRenomear?: (id: number, nome: string) => void
+  onRenomear?: (id: number) => void
 }
 
 export default function ChatDropdown({ 
@@ -110,13 +110,7 @@ export default function ChatDropdown({
             } 
             if (key === "pencil-line") {
               setIsOpen(false)
-              const novoNome = prompt("Digite o novo nome da conversa:")
-              if (novoNome && onRenomear && conversaId != null) {
-                onRenomear(conversaId, novoNome)
-              }
-
-
-              return
+              onRenomear?.(conversaId)
             }
 
 

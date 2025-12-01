@@ -12,4 +12,5 @@ export interface Conversa {
   dataCriacao: string
   ultimoAcesso?: string
   fixado: boolean
+  editadoTitulo?: boolean
   }

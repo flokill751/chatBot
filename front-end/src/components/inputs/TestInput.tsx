@@ -68,30 +68,27 @@ export function Tsteinput({
     // Adiciona a mensagem do usuário sem perder mensagens anteriores e define título se for a primeira
     setTodasConversas((prev) => {
       const novas = [...prev]
-      const chatExistente = novas[conversaAtual] ?? {
-        titulo: "",
-        mensagens: [],
-        dataCriacao: new Date().toISOString(),
-      }
+      const chatExistente = novas[conversaAtual]
 
-      const mensagensDoUsuario = chatExistente.mensagens.filter(msg => msg.autor === "Você")
+      const primeiraMensagemUsuario = 
+      !chatExistente.mensagens.some(msg => msg.autor === "Você")
 
-      if (mensagensDoUsuario.length === 0) {
+      if (primeiraMensagemUsuario){
         novas[conversaAtual] = {
           ...chatExistente,
-          titulo: chatExistente.titulo || extrairTitulo(textoMensagem),
+          titulo: extrairTitulo(textoMensagem),
           mensagens: [...chatExistente.mensagens, novaMensagem],
           ultimoAcesso: new Date().toISOString(),
         }
-      } else {
+      }else{
         novas[conversaAtual] = {
           ...chatExistente,
           mensagens: [...chatExistente.mensagens, novaMensagem],
           ultimoAcesso: new Date().toISOString(),
         }
       }
-
       return novas
+
     })
 
     setMensagem("")

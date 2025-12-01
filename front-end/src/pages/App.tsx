@@ -54,9 +54,14 @@ export default function App() {
     // Se deletou o chat atual, volta para o primeiro
     setConversaAtual(0)
   }
-  const handleRenomear = (id: number, novoNome: string) => {
-    setTodasConversas(prev => prev.map(conv => conv.id === id ? { ...conv, titulo: novoNome } : conv))
-  }
+ const handleRenomear = (id: number, novoNome: string) => {
+  setTodasConversas(prev =>
+    prev.map(c =>
+      c.id === id ? { ...c, titulo: novoNome } : c
+    )
+  );
+};
+
   const handleFixar = (id: number) => {
     setTodasConversas(prev => {
       const atualizadas = prev.map(conv =>
@@ -101,9 +106,11 @@ export default function App() {
     setTodasConversas((prev) => [...prev, novaConversa])
     setConversaAtual(novoIndex)
   }
-
-  const handleSelecionarConversa = (index: number) => {
-    setConversaAtual(index)
+  const handleSelecionarConversa = (id: number) => {
+    const index = todasConversas.findIndex(c => c.id === id)
+    if (index !== -1) {
+      setConversaAtual(index)
+    }
 
     setTodasConversas((prev) => {
       const novasConversas = [...prev]
@@ -131,7 +138,7 @@ export default function App() {
         onLimpar={handleLimpar}
       />
 
-                                          {/* bg-[rgba(2,4,14,0.8)]  */}
+      {/* bg-[rgba(2,4,14,0.8)]  */}
       <main className="flex-1 flex flex-col bg-gradient-to-t from-[#01030c] via-[#0e153a] to-[#111827] backdrop-blur-2xl rounded-2xl border border-white/10 mx-2 relative overflow-hidden">
 
 
@@ -177,7 +184,7 @@ export default function App() {
 
           <div ref={mensagensEndRef} />
         </div>
-                                                             {/* [rgba(11,11,23,0.85)]  */}
+        {/* [rgba(11,11,23,0.85)]  */}
         <div className="p-4 border-t border-white/10 flex bg-gradient-to-b from-[#020617] via-[#0a0f29] to-[#070a11] backdrop-blur-sm relative z-10">
           <Tsteinput
             conversaAtual={conversaAtual}
