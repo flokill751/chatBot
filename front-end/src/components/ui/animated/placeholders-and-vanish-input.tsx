@@ -4,10 +4,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 import { FloatingDock } from "./floating-dock";
-import { IconAlarm, IconBadgeAr, IconCpu, IconHome } from "@tabler/icons-react";
+import { IconCpu, IconPaperclip, IconRobot } from "@tabler/icons-react";
 // import { Icon } from "@iconify/react";
 // import { motion as framerMotion, AnimatePresence as FramerAnimatePresence } from "framer-motion"
 // import { HoverBorderGradient } from "./hover-border-gradient";
+import type { FloatingDockItem } from "../../../types/chat";
 
 
 export function PlaceholdersAndVanishInput({
@@ -18,7 +19,7 @@ export function PlaceholdersAndVanishInput({
   maxRows = 8,
 }: {
   placeholders: string[];
-  value: string;
+  // value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   onSend: (value: string) => void;
   maxLength?: number;
@@ -28,8 +29,8 @@ export function PlaceholdersAndVanishInput({
   const [value, setValue] = useState("")
   const [animating, setAnimating] = useState(false)
   const [rows, setRows] = useState(1);
-
-
+  const [modo, setModo] = useState<"bot" | "pc">("bot");
+  const inputFileRef = useRef<HTMLInputElement>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const newDataRef = useRef<any[]>([]);
@@ -262,7 +263,28 @@ export function PlaceholdersAndVanishInput({
     animate(maxX);
   };
 
-
+  const dockItems: FloatingDockItem[] = [
+    {
+      id: "bot",
+      title: "Personalidades",
+      icon: <IconRobot />,
+      active: modo === "bot",
+      onClick: () => setModo("bot"),
+    },
+    {
+      id: "modo",
+      title: "Modos",
+      icon: <IconCpu />,
+      active: modo === "pc",
+      onClick: () => setModo("pc"),
+    },
+    {
+      id: "anexo",
+      title: "Anexar arquivos",
+      icon: <IconPaperclip />,
+      onClick: () => inputFileRef.current?.click(),
+    },
+  ];
 
 
 
@@ -273,6 +295,8 @@ export function PlaceholdersAndVanishInput({
     vanishAndSubmit();
 
   };
+
+
 
   return (
     <form
@@ -303,7 +327,7 @@ export function PlaceholdersAndVanishInput({
           ref={canvasRef}
         />
 
-        <div className="ralative flex flex-col">
+        <div className="relative z-10 flex flex-col">
           <textarea
             ref={textareaRef}
             rows={rows}
@@ -312,7 +336,7 @@ export function PlaceholdersAndVanishInput({
             onKeyDown={handleKeyDown}
             maxLength={maxLength}
             className={cn(
-              "w-full  right-0 relative text-sm sm:text-base z-50 border-none dark:text-white bg-transparent text-white resize-none focus:outline-none focus:ring-0 py-3 px-4 sm:px-8 pr-16 transition-all duration-200",
+              "w-full  right-0 relative text-sm sm:text-base z-10 border-none dark:text-white bg-transparent text-white resize-none focus:outline-none focus:ring-0 py-3 px-4 sm:px-8 pr-16 transition-all duration-200",
               animating && "text-transparent dark:text-transparent",
               " [&::-webkit-scrollbar]:w-2",
               "[&::-webkit-scrollbar-track]:bg-gray-800",
@@ -337,28 +361,25 @@ export function PlaceholdersAndVanishInput({
           <div className="flex items-center justify-between backdrop-blur-sm px-4 py-3 rounded-b-2xl ">
 
             {/* Contador de caracteres
-          {maxLength && (
+           {maxLength && (
             <div className="absolute bottom-4 right-20 z-50 text-xs text-gray-400">
               {value.length}/{maxLength}
             </div>
-          )} */}
+           )} */}
 
-            <div>
-              <FloatingDock
-                items={[
-                  { title: "Fixar", icon: <IconHome />, href: "/fixar" },
-                  { title: "PC", icon: <IconCpu />, href: "/cpu" },
-                  { title: "Anexar", icon: <IconBadgeAr />, href: "/anexar" },
-                  { title: "Outro", icon: <IconAlarm />, href: "/outro" },
+            <div className="relative z-40">
+              <FloatingDock items={dockItems} /> </div>
+            <input
+              ref={inputFileRef}
+              type="file"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                console.log("Arquivo selecionado:", file);
+              }}
+            />
 
-                ]}
-              ></FloatingDock> </div>
-
-            {/* <Icon icon="lucide:pin" className="w-5 h-5 text-blue-600 mr-2 " />
-
-          <Icon icon="lucide:cpu" className="w-5 h-5 text-blue-600 mr-2 " />
-
-          <Icon icon="lucide:paperclip" className="w-5 h-5 text-blue-600 mr-2 " /> */}
 
 
             <button
@@ -405,7 +426,7 @@ export function PlaceholdersAndVanishInput({
         </div>
 
 
-        <div className="absolute inset-0 flex items-start rounded-2xl pointer-events-none pt-3">
+        <div className="absolute inset-0 z-0 pointer-events-none pt-3">
           <AnimatePresence mode="wait">
             {!value && (
               <motion.p

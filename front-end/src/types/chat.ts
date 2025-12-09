@@ -14,3 +14,12 @@ export interface Conversa {
   fixado: boolean
   editadoTitulo?: boolean
   }
+
+  
+export interface FloatingDockItem {
+  id: "bot" | "modo" | "anexo";
+  title: string;
+  icon: React.ReactNode;
+  onClick: () => void;
+  active?: boolean;
+}

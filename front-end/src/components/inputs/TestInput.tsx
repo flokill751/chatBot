@@ -1,5 +1,3 @@
-"use client"
-
 import { PlaceholdersAndVanishInput } from "../../components/ui/animated/placeholders-and-vanish-input"
 import type React from "react"
 import { useState } from "react"
@@ -35,6 +33,7 @@ export function Tsteinput({
 }: TsteinputProps) {
   const [mensagem, setMensagem] = useState("")
   const conversa = todasConversas[conversaAtual]
+  if (!conversa) return null
 
   const placeholders = [
   "Compartilhe sua dúvida e vamos encontrar a melhor solução juntos.",
@@ -69,6 +68,7 @@ export function Tsteinput({
     setTodasConversas((prev) => {
       const novas = [...prev]
       const chatExistente = novas[conversaAtual]
+      if (!chatExistente) return prev
 
       const primeiraMensagemUsuario = 
       !chatExistente.mensagens.some(msg => msg.autor === "Você")
@@ -118,6 +118,7 @@ export function Tsteinput({
       setcarregando(false)
     }
   }
+  
 
 
   return (<div className="flex flex-col flex-1 rounded-full border-white/20 overflow-hidden">

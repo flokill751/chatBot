@@ -54,13 +54,13 @@ export default function App() {
     // Se deletou o chat atual, volta para o primeiro
     setConversaAtual(0)
   }
- const handleRenomear = (id: number, novoNome: string) => {
-  setTodasConversas(prev =>
-    prev.map(c =>
-      c.id === id ? { ...c, titulo: novoNome } : c
-    )
-  );
-};
+  const handleRenomear = (id: number, novoNome: string) => {
+    setTodasConversas(prev =>
+      prev.map(c =>
+        c.id === id ? { ...c, titulo: novoNome } : c
+      )
+    );
+  };
 
   const handleFixar = (id: number) => {
     setTodasConversas(prev => {
@@ -106,23 +106,21 @@ export default function App() {
     setTodasConversas((prev) => [...prev, novaConversa])
     setConversaAtual(novoIndex)
   }
-  const handleSelecionarConversa = (id: number) => {
-    const index = todasConversas.findIndex(c => c.id === id)
-    if (index !== -1) {
-      setConversaAtual(index)
-    }
+  const handleSelecionarConversa = (index: number) => {
+    if (!todasConversas[index]) return;
+
+    setConversaAtual(index);
 
     setTodasConversas((prev) => {
-      const novasConversas = [...prev]
-      if (novasConversas[index]) {
-        novasConversas[index] = {
-          ...novasConversas[index],
-          ultimoAcesso: new Date().toISOString(),
-        }
-      }
-      return novasConversas
-    })
-  }
+      const novasConversas = [...prev];
+      novasConversas[index] = {
+        ...novasConversas[index],
+        ultimoAcesso: new Date().toISOString(),
+      };
+      return novasConversas;
+    });
+  };
+
 
   return (
     <div className="flex h-screen font-sans bg-[#080b14] text-white p-2">

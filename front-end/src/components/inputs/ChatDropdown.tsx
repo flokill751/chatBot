@@ -163,7 +163,7 @@ export default function ChatDropdown({
         typeof document !== "undefined" &&
         createPortal(
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999]">
-            <div className="bg-gray-800 p-6 rounded-2xl border border-gray-700 max-w-sm mx-4">
+            <div className="bg-gradient-to-tr from-[rgb(0,3,38)] to-[rgb(69,68,68)] p-6 rounded-2xl border border-gray-700 max-w-sm mx-4">
               <h3 className="flex items-center justify-center text-lg font-semibold text-white mb-2">
                 Confirmar Exclusão
               </h3>
