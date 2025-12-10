@@ -3,6 +3,7 @@ export interface Mensagem {
   autor: string
   texto: string
   timestamp?: string
+  arquivos?: File[]
 }
 
 export interface Conversa {

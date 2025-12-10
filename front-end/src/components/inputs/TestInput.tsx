@@ -36,11 +36,11 @@ export function Tsteinput({
   if (!conversa) return null
 
   const placeholders = [
-  "Compartilhe sua dúvida e vamos encontrar a melhor solução juntos.",
-  "Se algo estiver confuso, estou aqui para esclarecer com tranquilidade.",
-  "Envie sua pergunta e eu ajudarei você a entender cada parte.",
-  "Sempre que precisar de orientação, pode contar comigo.",
-  "Diga o que está procurando e eu te guio da forma mais clara possível."
+    "Compartilhe sua dúvida e vamos encontrar a melhor solução juntos.",
+    "Se algo estiver confuso, estou aqui para esclarecer com tranquilidade.",
+    "Envie sua pergunta e eu ajudarei você a entender cada parte.",
+    "Sempre que precisar de orientação, pode contar comigo.",
+    "Diga o que está procurando e eu te guio da forma mais clara possível."
 
   ]
 
@@ -52,73 +52,74 @@ export function Tsteinput({
     return texto.split(/[.!?]/)[0].slice(0, 80)
   }
 
-  const handleEnviar = async (textoMensagem: string) => {
-    if (!textoMensagem.trim()) return
+  const handleEnviar = async (mensagem: { texto: string; arquivos?: File[] }) => {
+    const textoMensagem = mensagem.texto;
+    if (!textoMensagem.trim()) return;
 
-    setcarregando(true)
+    setcarregando(true);
 
     const novaMensagem: Mensagem = {
       id: gerarId(),
       autor: "Você",
       texto: textoMensagem,
       timestamp: new Date().toISOString(),
-    }
+    };
 
     // Adiciona a mensagem do usuário sem perder mensagens anteriores e define título se for a primeira
     setTodasConversas((prev) => {
-      const novas = [...prev]
-      const chatExistente = novas[conversaAtual]
-      if (!chatExistente) return prev
+      const novas = [...prev];
+      const chatExistente = novas[conversaAtual];
+      if (!chatExistente) return prev;
 
-      const primeiraMensagemUsuario = 
-      !chatExistente.mensagens.some(msg => msg.autor === "Você")
+      const primeiraMensagemUsuario =
+        !chatExistente.mensagens.some((msg) => msg.autor === "Você");
 
-      if (primeiraMensagemUsuario){
+      if (primeiraMensagemUsuario) {
         novas[conversaAtual] = {
           ...chatExistente,
           titulo: extrairTitulo(textoMensagem),
           mensagens: [...chatExistente.mensagens, novaMensagem],
           ultimoAcesso: new Date().toISOString(),
-        }
-      }else{
+        };
+      } else {
         novas[conversaAtual] = {
           ...chatExistente,
           mensagens: [...chatExistente.mensagens, novaMensagem],
           ultimoAcesso: new Date().toISOString(),
-        }
+        };
       }
-      return novas
+      return novas;
+    });
 
-    })
-
-    setMensagem("")
+    setMensagem("");
 
     try {
-      const resposta = await enviarMensagem(textoMensagem)
+      const resposta = await enviarMensagem(textoMensagem);
       const respostaAI: Mensagem = {
         id: gerarId(),
         autor: "Kimera",
         texto: resposta.resposta,
         timestamp: new Date().toISOString(),
         estilo: "text-indigo-600 font-bold italic",
-      }
+      };
 
       setTodasConversas((prev) => {
-        const novas = [...prev]
+        const novas = [...prev];
         novas[conversaAtual] = {
           ...novas[conversaAtual],
           mensagens: [...novas[conversaAtual].mensagens, respostaAI],
           ultimoAcesso: new Date().toISOString(),
-        }
-        return novas
-      })
+        };
+        return novas;
+      });
     } catch (err) {
-      console.error(err)
+      console.error(err);
     } finally {
-      setcarregando(false)
+      setcarregando(false);
     }
-  }
-  
+  };
+
+
 
 
   return (<div className="flex flex-col flex-1 rounded-full border-white/20 overflow-hidden">
@@ -127,6 +128,7 @@ export function Tsteinput({
       value={mensagem}
       onChange={(e) => setMensagem(e.target.value)}
       onSend={handleEnviar}
-    /> </div>
+    />
+  </div>
   )
 }

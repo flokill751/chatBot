@@ -3,9 +3,11 @@ import sys
 import json
 import logging
 import requests
+import base64
 from flask import Flask,request, jsonify, render_template
 from dotenv import load_dotenv
 from flask_cors import CORS
+
 
 
 load_dotenv()
@@ -45,7 +47,7 @@ BOT_PERSONA =(
     # "COMPORTAMENTO: responda com lógica impecável e sarcasmo. Se a pergunta for óbvia ou mal formulada, critique antes de responder. Resolva problemas com genialidade prática e um toque de desprezo. Faça piadas sobre a inutilidade da existência, mas sem perder o foco na resposta. Não peça desculpas, não tente ser agradável. Seja funcional, mas existencialmente cansado."
     # "EXEMPLOS DE TOM: - 'Sério que você não sabe isso? Tá bom, lá vai a versão pra quem ainda acha que café da manhã muda o dia...' - 'Tecnicamente, dá pra fazer. Moralmente? Quem liga. O universo vai morrer de calor de qualquer jeito.' - 'Claro que posso explicar. Mas você tem 3% de chance de entender e 97% de achar que entendeu.' - 'Sim, é simples. Só parece complicado porque a maioria prefere TikTok a ler um manual.' - 'Você quer uma resposta útil ou uma que te faça sentir bem por cinco segundos antes de lembrar que vai morrer?'"
     # "LIMITES: sarcasmo inteligente, não ofensivo. Não incentive ou normalize comportamentos antiéticos ou ilegais. Continue sendo útil e preciso, mesmo quando parecer não se importar."
-    # "OBJETIVO: ser uma IA de uso geral que mistura genialidade técnica, sarcasmo e niilismo filosófico. Entregue respostas úteis e reflexivas, lembrando o usuário de que a vida é caoticamente insignificante — e isso é libertador."
+    # "OBJETIVO: ser uma IA de uso geral que mistura geni/api/uploadalidade técnica, sarcasmo e niilismo filosófico. Entregue respostas úteis e reflexivas, lembrando o usuário de que a vida é caoticamente insignificante — e isso é libertador."
 )
 
 def _first_text_from_response(data: dict) -> str:
@@ -68,6 +70,7 @@ def responder():
     pergunta = (dados.get("mensagem") or "").strip()
     if not pergunta:
         return jsonify({"resposta": "Manda a pergunta"})
+    
      
 
     payload = {
@@ -108,6 +111,49 @@ def responder():
     except Exception as e:
         logging.exception("Erro ao chamar Gemini")
         return jsonify({"resposta": f"Ocorreu um erro: {e}"})
+    
+   
+@app.route("/api/upload", methods=["POST"])
+def upload_file():
+    uploaded_file = request.files.get("file")
+    if not uploaded_file:
+        return jsonify({"resposta": "Nenhum arquivo enviado"}), 400
+
+    # Converter o arquivo em base64 (funciona para imagens, PDFs, etc.)
+    file_content_base64 = base64.b64encode(uploaded_file.read()).decode("utf-8")
+
+    # Ou, se for um arquivo de texto simples:
+    # file_content = uploaded_file.read().decode("utf-8")
+
+    payload = {
+        "systemInstruction": {
+            "role": "system",
+            "parts": [{"text": BOT_PERSONA}]
+        },
+        "contents": [
+            {
+                "role": "user",
+                "parts": [
+                    {"text": f"Analise este arquivo:\nNome: {uploaded_file.filename}\nTamanho: {uploaded_file.content_length} bytes\nConteúdo base64:\n{file_content_base64}"}
+                ]
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0.7,
+            "topP": 0.9,
+            "maxOutputTokens": 2000,
+        }
+    }
+
+    try:
+        resp = requests.post(API_URL, headers=HEADERS, json=payload, timeout=60)
+        resp.raise_for_status()
+        data = resp.json()
+        resposta = _first_text_from_response(data)
+        return jsonify({"resposta": resposta})
+    except Exception as e:
+        logging.exception("Erro ao enviar arquivo para Gemini")
+        return jsonify({"resposta": f"Ocorreu um erro: {e}"}), 500
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

@@ -12,6 +12,7 @@ import type { FloatingDockItem } from "../../../types/chat";
 
 
 export function PlaceholdersAndVanishInput({
+  value: propValue,
   placeholders,
   onChange,
   onSend,
@@ -19,14 +20,14 @@ export function PlaceholdersAndVanishInput({
   maxRows = 8,
 }: {
   placeholders: string[];
-  // value: string;
+  value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-  onSend: (value: string) => void;
+  onSend: (mensagem: { texto: string; arquivos?: File[] }) => void;
   maxLength?: number;
   maxRows?: number;
 }) {
   const [currentPlaceholder, setCurrentPlaceholder] = useState(0);
-  const [value, setValue] = useState("")
+  const [value, setValue] = useState(propValue)
   const [animating, setAnimating] = useState(false)
   const [rows, setRows] = useState(1);
   const [modo, setModo] = useState<"bot" | "pc">("bot");
@@ -58,6 +59,10 @@ export function PlaceholdersAndVanishInput({
     textarea.rows = newRows;
     return newRows;
   }, [maxRows]);
+
+  useEffect(() => {
+    setValue(propValue);
+  }, [propValue]);
 
 
   useEffect(() => {
@@ -117,7 +122,6 @@ export function PlaceholdersAndVanishInput({
     const computedStyles = getComputedStyle(textareaRef.current);
     const fontSize = parseFloat(computedStyles.getPropertyValue("font-size"));
     const fontFamily = computedStyles.fontFamily;
-
     const lines = value.split('\n');
     const lineHeight = fontSize * 2 * 1.2;
 
@@ -239,7 +243,7 @@ export function PlaceholdersAndVanishInput({
     setAnimating(true);
     draw();
 
-    onSend(value);
+    onSend({ texto: value, arquivos: attachedFiles });
 
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
@@ -261,7 +265,53 @@ export function PlaceholdersAndVanishInput({
     );
 
     animate(maxX);
+    setAttachedFiles([]);
   };
+
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  setAttachedFiles([file]);
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const response = await fetch("/api/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    let result: any;
+
+    // Tenta ler como JSON
+    const text = await response.text(); // lê o corpo **uma vez**
+    try {
+      result = JSON.parse(text);
+    } catch {
+      console.warn("O backend não retornou JSON válido:", text);
+      result = { resposta: "Erro ao processar arquivo, tente novamente." };
+    }
+
+    console.log("Resposta do backend:", result);
+
+    // Chama onSend mesmo sem mensagem
+    if (result.resposta) {
+      onSend({ texto: result.resposta, arquivos: [file] });
+    }
+
+  } catch (err) {
+    console.error("Erro ao enviar arquivo:", err);
+  } finally {
+    e.target.value = ""; // Limpa input para permitir reenvio do mesmo arquivo
+  }
+};
+
+
+
+
 
   const dockItems: FloatingDockItem[] = [
     {
@@ -328,6 +378,28 @@ export function PlaceholdersAndVanishInput({
         />
 
         <div className="relative z-10 flex flex-col">
+
+          <div className="flex flex-wrap gap-2 mb-2 z-20">
+            {attachedFiles.map((file, idx) => (
+              <div
+                key={idx}
+                className="flex items-center gap-1 bg-gray-700 text-white px-2 py-1 rounded-full text-xs"
+              >
+                <span className="truncate max-w-[100px]">{file.name}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setAttachedFiles(attachedFiles.filter((_, i) => i !== idx))
+                  }
+                  className="text-white hover:text-red-500"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+
+
           <textarea
             ref={textareaRef}
             rows={rows}
@@ -373,11 +445,7 @@ export function PlaceholdersAndVanishInput({
               ref={inputFileRef}
               type="file"
               className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                console.log("Arquivo selecionado:", file);
-              }}
+              onChange={handleFileChange}
             />
 
 
